@@ -156,6 +156,7 @@ type config struct {
 	label      bool
 	autoSplit  float64
 	imageFile  string
+	autoRotate bool
 }
 
 func main() {
@@ -174,6 +175,7 @@ func main() {
 	border := flag.Bool("border", false, "with -save-image: put a one-pixel black frame around the image")
 	scale := flag.Int("scale", 1, "with -save-image: enlarge by this whole-number factor (1-16)")
 	imageFile := flag.String("image", "", "print this PNG, JPEG or GIF instead of TEXT")
+	autoRotate := flag.Bool("autorotate", true, "with -image: turn the picture 90 degrees when that makes it bigger")
 	once := flag.Bool("once", false, "with TEXT: print that label and exit, do not stay for more")
 
 	flag.Usage = func() {
@@ -195,7 +197,7 @@ func main() {
 	}
 	flag.Parse()
 
-	cfg := config{*width, *fontSize, *labelLenMM, *fontFile, *label, *autoSplit, *imageFile}
+	cfg := config{*width, *fontSize, *labelLenMM, *fontFile, *label, *autoSplit, *imageFile, *autoRotate}
 
 	// -auto-off is a write, and 0 is NOT a way to ask for "never": the printer
 	// rejects it as a setting. Distinguish "not given" from "given 0" so a

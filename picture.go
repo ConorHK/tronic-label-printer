@@ -43,6 +43,10 @@ func renderPicture(cfg config) (image.Image, error) {
 
 	maxH := cfg.width
 	maxW := int(cfg.labelLenMM * 8)
+	if cfg.autoRotate && maxW > 0 && fitScale(sb.Dy(), sb.Dx(), maxW, maxH) > fitScale(sb.Dx(), sb.Dy(), maxW, maxH) {
+		src = rotateImage(src, 90)
+		sb = src.Bounds()
+	}
 	w := sb.Dx() * maxH / sb.Dy()
 	h := maxH
 	if maxW > 0 && w > maxW {
@@ -67,6 +71,11 @@ func renderPicture(cfg config) (image.Image, error) {
 		img = centerHeight(img, int(cfg.labelLenMM*8))
 	}
 	return img, nil
+}
+
+// fitScale is the largest scale at which a w x h picture fits in maxW x maxH.
+func fitScale(w, h, maxW, maxH int) float64 {
+	return min(float64(maxW)/float64(w), float64(maxH)/float64(h))
 }
 
 // pictureName names the -save-image output after the picture file.

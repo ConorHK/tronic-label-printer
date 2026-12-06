@@ -223,7 +223,9 @@ lines are used as given, and two is as many as this label takes.
 `-image FILE` prints a PNG, JPEG or GIF. The picture is scaled to fit the
 label (96 dots across, `-len` along), with transparency as white. Logos and QR
 codes, where nearly every pixel is black or white, are thresholded so their
-edges stay crisp; anything with greys is dithered.
+edges stay crisp; anything with greys is dithered. A picture that comes out
+bigger when turned 90 degrees, such as a tall one, is turned; `-autorotate=false`
+keeps it as it is.
 
 ```
 $ ./label -image logo.png
@@ -294,6 +296,8 @@ and sizes/positions it to fill the label.
             A small value = print and let it shut itself down; 5-15 min suits a
             session you keep coming back to.
 -image FILE print a PNG, JPEG or GIF instead of TEXT
+-autorotate with -image: turn the picture 90 degrees when that makes it bigger
+            (default true)
 -save-image with TEXT or -image: write the label as a .png here instead of printing
 -border     with -save-image: one-pixel black frame around the image
 -scale N    with -save-image: enlarge by N (1-16), nearest neighbour
