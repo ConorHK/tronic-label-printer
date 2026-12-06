@@ -3,3 +3,6 @@
 
 # Local state of the coding agent that helped write this.
 /.reasonix
+
+# Nix build output.
+/result
