@@ -218,7 +218,22 @@ and only long text wraps. `-autosplit 0` stops the automatic split altogether,
 and `-fontsize N` forces a fixed font size. A `\n` skips the judgement: the
 lines are used as given, and two is as many as this label takes.
 
-## Why text only?
+## Pictures
+
+`-image FILE` prints a PNG, JPEG or GIF. The picture is scaled to fit the
+label (96 dots across, `-len` along), with transparency as white. Logos and QR
+codes, where nearly every pixel is black or white, are thresholded so their
+edges stay crisp; anything with greys is dithered.
+
+```
+$ ./label -image logo.png
+$ ./label -save-image -border -scale 3 -image qr.png
+Wrote qr-label.png (726x294 pixels, 3x the printed bitmap).
+```
+
+A QR code of a short URL still scans at this size. Photos print, but grainy.
+
+## Why text first?
 
 The labels are tiny: about **12 mm × 30 mm**, i.e. a 96 × 240 dot bitmap at
 203 dpi. On an area that small a photo, logo or QR-ish graphic collapses into
@@ -278,7 +293,8 @@ and sizes/positions it to fill the label.
             the flag out to change nothing). The printer keeps it until changed.
             A small value = print and let it shut itself down; 5-15 min suits a
             session you keep coming back to.
--save-image with TEXT: write the label as a .png here instead of printing
+-image FILE print a PNG, JPEG or GIF instead of TEXT
+-save-image with TEXT or -image: write the label as a .png here instead of printing
 -border     with -save-image: one-pixel black frame around the image
 -scale N    with -save-image: enlarge by N (1-16), nearest neighbour
 ```

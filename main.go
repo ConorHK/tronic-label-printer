@@ -155,6 +155,7 @@ type config struct {
 	fontFile   string
 	label      bool
 	autoSplit  float64
+	imageFile  string
 }
 
 func main() {
@@ -172,6 +173,7 @@ func main() {
 	saveImage := flag.Bool("save-image", false, "one-shot mode: write the label as a .png here instead of printing")
 	border := flag.Bool("border", false, "with -save-image: put a one-pixel black frame around the image")
 	scale := flag.Int("scale", 1, "with -save-image: enlarge by this whole-number factor (1-16)")
+	imageFile := flag.String("image", "", "print this PNG, JPEG or GIF instead of TEXT")
 	once := flag.Bool("once", false, "with TEXT: print that label and exit, do not stay for more")
 
 	flag.Usage = func() {
@@ -193,7 +195,7 @@ func main() {
 	}
 	flag.Parse()
 
-	cfg := config{*width, *fontSize, *labelLenMM, *fontFile, *label, *autoSplit}
+	cfg := config{*width, *fontSize, *labelLenMM, *fontFile, *label, *autoSplit, *imageFile}
 
 	// -auto-off is a write, and 0 is NOT a way to ask for "never": the printer
 	// rejects it as a setting. Distinguish "not given" from "given 0" so a
@@ -239,9 +241,20 @@ func main() {
 		}
 	}
 
+	if *imageFile != "" {
+		if flag.NArg() > 0 {
+			fmt.Println("Error: -image takes no TEXT.")
+			os.Exit(2)
+		}
+		if _, err := loadPicture(*imageFile); err != nil {
+			fmt.Printf("Error: %v\n", err)
+			os.Exit(2)
+		}
+	}
+
 	if *saveImage {
-		if flag.NArg() == 0 {
-			fmt.Println("Error: -save-image needs TEXT - it is the one-shot mode, not session mode.")
+		if flag.NArg() == 0 && *imageFile == "" {
+			fmt.Println("Error: -save-image needs TEXT or -image - it is the one-shot mode, not session mode.")
 			os.Exit(2)
 		}
 		// A label is 96 dots across, so anything past a small factor is just a
@@ -276,6 +289,10 @@ func main() {
 	// print theirs and then leave them at the prompt - the connection and the
 	// keep-alive are already up. A pipe or a script keeps the old behaviour and
 	// exits, and -once asks for that explicitly.
+	if *imageFile != "" {
+		runOnce(target, *name, cfg, "")
+		return
+	}
 	if flag.NArg() == 0 {
 		runSession(target, *name, cfg, time.Duration(*idle)*time.Second, "")
 		return
@@ -298,7 +315,11 @@ func isTerminal(fd int) bool {
 
 // runOnce prints a single label and exits.
 func runOnce(addr, name string, cfg config, text string) {
-	fmt.Printf("Building label for: '%s'...\n", text)
+	if cfg.imageFile != "" {
+		fmt.Printf("Building label for picture %s...\n", cfg.imageFile)
+	} else {
+		fmt.Printf("Building label for: '%s'...\n", text)
+	}
 	conn, err := connect(addr, name)
 	if err != nil {
 		os.Exit(1)
@@ -852,6 +873,9 @@ func (c *sppConn) waitDone(timeout time.Duration) bool {
 // the label. renderLabel turns this bitmap into bytes and -save-image writes it
 // out as a PNG, so the picture and the print agree by construction.
 func renderImage(cfg config, text string) (image.Image, error) {
+	if cfg.imageFile != "" {
+		return renderPicture(cfg)
+	}
 	fontPath, err := resolveFont(cfg.fontFile)
 	if err != nil {
 		return nil, err
@@ -990,6 +1014,9 @@ func addBorder(src image.Image) image.Image {
 // printer, since nothing here talks to Bluetooth.
 func runSaveImage(cfg config, text string, border bool, scale int) {
 	name := imageName(text)
+	if cfg.imageFile != "" {
+		name = pictureName(cfg.imageFile)
+	}
 	img, err := renderImage(cfg, text)
 	if err != nil {
 		fmt.Printf("Error: %v\n", err)
